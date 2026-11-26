@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YOU GIVE ME LiFE</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: black;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.screen {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =================================
+   PRIMEIRO PUZZLE: FORMAS, CORES E NÚMEROS
+================================= */
+
+.puzzle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(15px, 5vw, 65px);
+    flex-wrap: wrap;
+    margin-bottom: 35px;
+}
+
+.column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.colorButton {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid white;
+    cursor: pointer;
+    padding: 0;
+}
+
+.shapeButton {
+    width: 65px;
+    height: 65px;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    background-color: var(--shape-color);
+}
+
+.square {
+    clip-path: none;
+}
+
+.circle {
+    border-radius: 50%;
+}
+
+.diamond {
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.triangle {
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.numberButton {
+    width: 65px;
+    height: 45px;
+    background: #222;
+    border: 2px solid white;
+    color: white;
+    font-size: 25px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* =================================
+   BOTÕES E MENSAGENS
+================================= */
+
+.actionButton {
+    margin-top: 10px;
+    padding: 12px 35px;
+    background: white;
+    color: black;
+    border: none;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.actionButton:hover {
+    background: #ccc;
+}
+
+.error {
+    display: none;
+    color: red;
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 20px;
+}
+
+/* =================================
+   SEGUNDO PUZZLE: IMAGENS
+================================= */
+
+.imageGrid {
+    width: min(90vw, 650px);
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+}
+
+.imageGrid img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+/* =================================
+   SEQUÊNCIAS DE FORMAS
+================================= */
+
+.flashArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    min-height: 100px;
+}
+
+.flashShape {
+    width: 65px;
+    height: 65px;
+    background: white;
+}
+
+.sequenceArea {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(15px, 5vw, 45px);
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.sequenceShape {
+    width: 65px;
+    height: 65px;
+    background: white;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* =================================
+   SENHA FINAL E RESULTADO
+================================= */
+
+.passwordInput {
+    width: min(300px, 85vw);
+    padding: 13px;
+    margin-top: 15px;
+    background: black;
+    color: white;
+    border: 2px solid white;
+    font-size: 18px;
+    text-align: center;
+}
+
+#finalMessage {
+    text-align: center;
+    font-size: 25px;
+    line-height: 1.7;
+}
+
+@media (max-width: 450px) {
+    .puzzle {
+        gap: 22px;
+    }
+
+    .shapeButton,
+    .sequenceShape,
+    .flashShape {
+        width: 52px;
+        height: 52px;
+    }
+
+    .numberButton {
+        width: 52px;
+    }
+
+    .imageGrid {
+        gap: 3px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- =================================
+     ETAPA 1: FORMAS, CORES E NÚMEROS
+================================= -->
+
+<div class="screen" id="stage1">
+
+    <div class="puzzle">
+
+        <div class="column">
+            <button class="colorButton"></button>
+            <button class="shapeButton"></button>
+            <button class="numberButton">0</button>
+        </div>
+
+        <div class="column">
+            <button class="colorButton"></button>
+            <button class="shapeButton"></button>
+            <button class="numberButton">0</button>
+        </div>
+
+        <div class="column">
+            <button class="colorButton"></button>
+            <button class="shapeButton"></button>
+            <button class="numberButton">0</button>
+        </div>
+
+        <div class="column">
+            <button class="colorButton"></button>
+            <button class="shapeButton"></button>
+            <button class="numberButton">0</button>
+        </div>
+
+    </div>
+
+    <button class="actionButton" id="stage1Button">INSERIR</button>
+    <div class="error" id="stage1Error">ACESSO NEGADO</div>
+</div>
+
+
+<!-- =================================
+     ETAPA 2: GRADE DE 64 IMAGENS
+================================= -->
+
+<div class="screen hidden" id="imageStage">
+    <div class="imageGrid" id="imageGrid"></div>
+</div>
+
+
+<!-- =================================
+     ETAPAS 3, 4 E 5: SEQUÊNCIAS
+================================= -->
+
+<div class="screen hidden" id="sequenceStage">
+
+    <div class="flashArea" id="flashArea"></div>
+
+    <div class="sequenceArea" id="sequenceArea">
+
+        <button class="sequenceShape"></button>
+        <button class="sequenceShape"></button>
+        <button class="sequenceShape"></button>
+        <button class="sequenceShape"></button>
+
+    </div>
+
+    <button class="actionButton" id="sequenceButton">INSERIR</button>
+    <div class="error" id="sequenceError">ACESSO NEGADO</div>
+
+</div>
+
+
+<!-- =================================
+     ETAPA 6: SENHA FINAL
+================================= -->
+
+<div class="screen hidden" id="passwordStage">
+
+    <input
+        type="text"
+        id="passwordInput"
+        class="passwordInput"
+        placeholder="INSERIR SENHA"
+        autocomplete="off"
+    >
+
+    <button class="actionButton" id="passwordButton">INSERIR</button>
+
+    <div class="error" id="passwordError">ACESSO NEGADO</div>
+
+</div>
+
+
+<!-- =================================
+     ETAPA 7: MENSAGEM FINAL
+================================= -->
+
+<div class="screen hidden" id="finalStage">
+    <div id="finalMessage">
+        você é a <strong>minhaVIDEIRA</strong>
+    </div>
+</div>
+
+
+<script>
+
+/* =================================
+   CONFIGURAÇÕES GERAIS
+================================= */
+
+const shapes = [
+    "square",
+    "circle",
+    "diamond",
+    "triangle"
+];
+
+const colors = [
+    "red",
+    "blue",
+    "yellow",
+    "green"
+];
+
+const colorValues = {
+    red: "#ff0000",
+    blue: "#0000ff",
+    yellow: "#ffff00",
+    green: "#008000"
+};
+
+let locked = false;
+
+
+/* =================================
+   ETAPA 1: FORMAS, CORES E NÚMEROS
+================================= */
+
+const states = [
+    { shape: 0, color: 0, number: 0 },
+    { shape: 0, color: 0, number: 0 },
+    { shape: 0, color: 0, number: 0 },
+    { shape: 0, color: 0, number: 0 }
+];
+
+const columns = document.querySelectorAll("#stage1 .column");
+
+function updateColumn(index) {
+    const state = states[index];
+    const column = columns[index];
+
+    const colorButton = column.querySelector(".colorButton");
+    const shapeButton = column.querySelector(".shapeButton");
+    const numberButton = column.querySelector(".numberButton");
+
+    const currentColor = colors[state.color];
+
+    colorButton.style.backgroundColor = colorValues[currentColor];
+
+    shapeButton.className =
+        "shapeButton " + shapes[state.shape];
+
+    shapeButton.style.setProperty(
+        "--shape-color",
+        colorValues[currentColor]
+    );
+
+    numberButton.textContent = state.number;
+}
+
+columns.forEach((column, index) => {
+
+    const colorButton = column.querySelector(".colorButton");
+    const shapeButton = column.querySelector(".shapeButton");
+    const numberButton = column.querySelector(".numberButton");
+
+    colorButton.addEventListener("click", () => {
+        if (locked) return;
+
+        states[index].color =
+            (states[index].color + 1) % colors.length;
+
+        updateColumn(index);
+    });
+
+    shapeButton.addEventListener("click", () => {
+        if (locked) return;
+
+        states[index].shape =
+            (states[index].shape + 1) % shapes.length;
+
+        updateColumn(index);
+    });
+
+    numberButton.addEventListener("click", () => {
+        if (locked) return;
+
+        states[index].number =
+            (states[index].number + 1) % 10;
+
+        updateColumn(index);
+    });
+
+    updateColumn(index);
+});
+
+// Sequência correta:
+// Triângulo verde 2
+// Quadrado azul 0
+// Losango vermelho 0
+// Triângulo amarelo 6
+
+const correctFirstPuzzle = [
+    { shape: 3, color: 3, number: 2 },
+    { shape: 0, color: 1, number: 0 },
+    { shape: 2, color: 0, number: 0 },
+    { shape: 3, color: 2, number: 6 }
+];
+
+document.getElementById("stage1Button").addEventListener("click", () => {
+
+    if (locked) return;
+
+    const correct = states.every((state, index) => {
+        const answer = correctFirstPuzzle[index];
+
+        return (
+            state.shape === answer.shape &&
+            state.color === answer.color &&
+            state.number === answer.number
+        );
+    });
+
+    if (correct) {
+        showStage("imageStage");
+        createImageGrid();
+    } else {
+        lockPage("stage1Error");
+    }
+});
+
+
+/* =================================
+   ETAPA 2: GRADE DE 64 IMAGENS
+================================= */
+
+// ALTERE AQUI OS NOMES DOS SEUS ARQUIVOS
+
+const normalImage = "imagem-normal.png";
+const differentImage = "imagem-diferente.png";
+
+function createImageGrid() {
+
+    const grid = document.getElementById("imageGrid");
+    grid.innerHTML = "";
+
+    // Escolhe uma posição aleatória entre 0 e 63
+    const differentPosition = Math.floor(Math.random() * 64);
+
+    for (let i = 0; i < 64; i++) {
+
+        const img = document.createElement("img");
+
+        if (i === differentPosition) {
+            img.src = differentImage;
+
+            img.addEventListener("click", () => {
+                startSequenceStage(0);
+            });
+
+        } else {
+            img.src = normalImage;
+
+            // As imagens iguais não fazem nada ao serem clicadas
+        }
+
+        grid.appendChild(img);
+    }
+}
+
+
+/* =================================
+   ETAPA 3, 4 E 5: SEQUÊNCIAS
+================================= */
+
+// Ordem das formas:
+// 0 = quadrado
+// 1 = círculo
+// 2 = losango
+// 3 = triângulo
+
+const sequences = [
+    [2, 1, 3, 2], // Losango, círculo, triângulo, losango
+    [0, 0, 2, 1], // Quadrado, quadrado, losango, círculo
+    [1, 2, 0, 3]  // Círculo, losango, quadrado, triângulo
+];
+
+let currentSequence = 0;
+let selectedShapes = [0, 0, 0, 0];
+
+const sequenceButtons =
+    document.querySelectorAll(".sequenceShape");
+
+const sequenceArea = document.getElementById("sequenceArea");
+const flashArea = document.getElementById("flashArea");
+const sequenceButton = document.getElementById("sequenceButton");
+
+function showStage(id) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.add("hidden");
+    });
+
+    document.getElementById(id).classList.remove("hidden");
+}
+
+function createShape(className) {
+    const shape = document.createElement("div");
+    shape.className = className;
+    return shape;
+}
+
+// Mostra cada forma durante 0,3 segundos
+function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function flashSequence(sequence) {
+
+    flashArea.innerHTML = "";
+    sequenceArea.classList.add("hidden");
+    sequenceButton.classList.add("hidden");
+
+    for (const shapeIndex of sequence) {
+
+        flashArea.innerHTML = "";
+
+        const shape = createShape(
+            "flashShape " + shapes[shapeIndex]
+        );
+
+        flashArea.appendChild(shape);
+
+        await sleep(300);
+    }
+
+    flashArea.innerHTML = "";
+
+    sequenceArea.classList.remove("hidden");
+    sequenceButton.classList.remove("hidden");
+}
+
+async function startSequenceStage(sequenceIndex) {
+
+    currentSequence = sequenceIndex;
+    selectedShapes = [0, 0, 0, 0];
+
+    showStage("sequenceStage");
+
+    updateSequenceButtons();
+
+    await flashSequence(sequences[currentSequence]);
+}
+
+function updateSequenceButtons() {
+
+    sequenceButtons.forEach((button, index) => {
+
+        button.className =
+            "sequenceShape " + shapes[selectedShapes[index]];
+
+    });
+}
+
+// Cada clique troca a forma:
+// Quadrado -> Círculo -> Losango -> Triângulo -> Quadrado
+
+sequenceButtons.forEach((button, index) => {
+
+    button.addEventListener("click", () => {
+
+        if (locked) return;
+
+        selectedShapes[index] =
+            (selectedShapes[index] + 1) % shapes.length;
+
+        updateSequenceButtons();
+    });
+
+});
+
+// Verifica a sequência inserida
+
+sequenceButton.addEventListener("click", async () => {
+
+    if (locked) return;
+
+    const correct = selectedShapes.every((shape, index) => {
+        return shape === sequences[currentSequence][index];
+    });
+
+    if (!correct) {
+        lockPage("sequenceError");
+        return;
+    }
+
+    if (currentSequence < sequences.length - 1) {
+
+        // Avança para a próxima sequência
+        await startSequenceStage(currentSequence + 1);
+
+    } else {
+
+        // As três sequências foram concluídas
+        showStage("passwordStage");
+    }
+});
+
+
+/* =================================
+   ETAPA 6: SENHA FINAL
+================================= */
+
+const passwordInput = document.getElementById("passwordInput");
+
+document.getElementById("passwordButton").addEventListener("click", () => {
+
+    if (locked) return;
+
+    // Senha: João 15, 5
+    if (passwordInput.value.trim() === "João 15, 5") {
+
+        showStage("finalStage");
+
+    } else {
+
+        lockPage("passwordError");
+
+    }
+});
+
+// Também permite apertar ENTER
+passwordInput.addEventListener("keydown", event => {
+
+    if (event.key === "Enter") {
+        document.getElementById("passwordButton").click();
+    }
+
+});
+
+
+/* =================================
+   BLOQUEIO POR ERRO
+================================= */
+
+function lockPage(errorId) {
+
+    locked = true;
+
+    document.getElementById(errorId).style.display = "block";
+
+    document.querySelectorAll("button, input").forEach(element => {
+        element.disabled = true;
+    });
+}
+
+</script>
+
+</body>
+</html>
